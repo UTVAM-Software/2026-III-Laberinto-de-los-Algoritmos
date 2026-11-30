@@ -99,4 +99,12 @@ function updateClock(){const c=document.getElementById('clock');if(c&&state?.dea
 async function poll(){if(polling||busy)return;polling=true;const version=revision;try{const r=await fetch(root.dataset.status,{cache:'no-store'});if(pub && r.status===404)throw Error('Esta proyección venció o ya no está disponible. Pide al guía que compruebe la partida y abra una proyección vigente.');if(r.redirected)throw Error('Tu sesión terminó. Vuelve a iniciar sesión para continuar. Tus respuestas guardadas se conservan.');if(!r.ok)throw Error('Se perdió la conexión o terminó tu sesión. Tus respuestas ya guardadas se conservan.');const d=await r.json();if(!busy&&version===revision){render(d);notice.hidden=true;}}catch(e){issue(e.message);}finally{polling=false;}}
 window.addEventListener('resize',()=>{const marker=stage.querySelector('.robot-token');if(marker)moveMarker(marker.parentElement,marker,Number(marker.dataset.cell),true);});
 setInterval(poll,700);setInterval(updateClock,100);poll();
+// Reubica al robot al cambiar el tamaño del tablero, incluso sin resize de ventana.
+if (typeof ResizeObserver !== 'undefined') {
+ new ResizeObserver(() => {
+  const marker = stage.querySelector('.robot-token');
+  if (marker) moveMarker(marker.parentElement, marker, Number(marker.dataset.cell), true);
+ }).observe(stage);
+}
+
 })();
