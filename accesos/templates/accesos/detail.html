@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{% url 'accesos:records' entity %}">← Volver al listado</a>
+<section class="panel access-panel"><h1>Detalle del registro</h1><p>Profesor: {{ teacher }}</p>
+<dl class="access-detail">{% for label, value in rows %}<dt>{{ label|capfirst }}</dt><dd>{{ value|default_if_none:'—' }}</dd>{% endfor %}</dl>
+<div class="actions">{% if editable %}<a class="button" href="{% url 'accesos:edit' entity object.pk %}">Editar</a>{% endif %}{% if archivable %}<a class="button danger" href="{% url 'accesos:archive' entity object.pk %}">Archivar / retirar</a>{% endif %}</div></section>
+{% if children %}<h2>Alumnos del grupo</h2><ul>{% for child in children %}<li><a href="{% url 'accesos:detail' 'alumnos' child.pk %}">{{ child }}</a></li>{% endfor %}</ul>{% endif %}
+{% if attempts %}<h2>Últimas partidas</h2><ul>{% for attempt in attempts %}<li><a href="{% url 'accesos:detail' 'historial' attempt.pk %}">{{ attempt.created_at }} · {{ attempt.get_state_display }}</a></li>{% endfor %}</ul>{% endif %}
+{% if entity == 'historial' %}<h2>Respuestas ya registradas</h2>{% for answer in answers %}<article class="panel"><h3>{{ answer.snapshot.text }}</h3><p>{{ answer.correct|yesno:'Correcta,Incorrecta o sin respuesta' }}</p><p>{{ answer.snapshot.explanation }}</p></article>{% empty %}<p>Aún no hay respuestas registradas. Esta consulta no avanza ni modifica la partida.</p>{% endfor %}{% endif %}
+{% endblock %}

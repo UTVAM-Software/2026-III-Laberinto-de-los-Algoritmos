@@ -8,10 +8,12 @@ class Command(BaseCommand):
     help='Crea roles, categorías y 360 preguntas; no crea contraseñas ni sobrescribe preguntas existentes.'
     @transaction.atomic
     def handle(self,*args,**options):
-        teacher,_=Group.objects.get_or_create(name='Profesor')
-        student,_=Group.objects.get_or_create(name='Alumno')
-        teacher.permissions.set(Permission.objects.filter(content_type__app_label__in=['escuela','preguntas','juego']).exclude(codename='publish_question').filter(content_type__model__in=['classroom','student','question','attempt']).exclude(codename__in=['add_attempt','change_attempt','delete_attempt']))
-        student.permissions.set(Permission.objects.filter(content_type__app_label__in=['escuela','preguntas','juego'],codename__in=['view_student','view_attempt']))
+        teacher,teacher_created=Group.objects.get_or_create(name='Profesor')
+        student,student_created=Group.objects.get_or_create(name='Alumno')
+        if teacher_created:
+            teacher.permissions.set(Permission.objects.filter(content_type__app_label__in=['escuela','preguntas','juego']).exclude(codename='publish_question').filter(content_type__model__in=['classroom','student','question','attempt']).exclude(codename__in=['add_attempt','change_attempt','delete_attempt']))
+        if student_created:
+            student.permissions.set(Permission.objects.filter(content_type__app_label__in=['escuela','preguntas','juego'],codename__in=['view_student','view_attempt']))
         subject,_=Subject.objects.get_or_create(name='Matemáticas')
         for code,name,low,high,seconds,routes in [('ALFA','Laboratorio del Código',6,8,0,2),('BETA','Ciudad Conectada',9,11,35,2),('OMEGA','Zona Virus',12,14,30,1)]:
             Category.objects.get_or_create(code=code,defaults={'name':name,'min_age':low,'max_age':high,'seconds':seconds,'routes':routes})

@@ -24,6 +24,9 @@ class AccountUpdateForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
+        from accesos.policy import is_consultation
+        if is_consultation(self.instance) and (data.get("is_superuser") or data.get("is_staff") or data.get("groups") or data.get("user_permissions")):
+            raise ValidationError("Esta cuenta usa accesos por profesor. Configura sus permisos en Accesos y permisos, sin privilegios globales.")
         first, second = data.get("password1"), data.get("password2")
         if first != second:
             self.add_error("password2", "Las contraseñas no coinciden.")

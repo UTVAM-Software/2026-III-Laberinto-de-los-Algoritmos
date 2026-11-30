@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<a href="{% url 'accesos:home' %}">← Mi acceso</a><h1>{{ title }}</h1>
+<div class="actions">{% for teacher in creators %}<a class="button" href="{% url 'accesos:create' entity teacher.pk %}">Crear para {{ teacher }}</a>{% endfor %}</div>
+<div class="access-grid">{% for record in object_list %}<article class="panel">
+{% if entity == 'historial' %}<h2>{{ record.student }}</h2><p>{{ record.get_state_display }} · {{ record.score }}/{{ record.total_questions }}</p><p>{{ record.created_at }}</p>{% else %}<h2>{{ record }}</h2>{% endif %}
+<a href="{% url 'accesos:detail' entity record.pk %}">Consultar detalle</a>
+</article>{% empty %}<p>No hay registros disponibles con tus permisos actuales.</p>{% endfor %}</div>
+{% include 'shared/pagination.html' %}
+{% endblock %}

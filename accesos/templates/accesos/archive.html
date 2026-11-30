@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="panel"><h1>Archivar / retirar</h1><p>{{ object }}</p><p>El registro dejará de estar activo. Su historial se conserva.</p><form method="post">{% csrf_token %}<button class="button danger" type="submit">Confirmar</button></form><a href="{% url 'accesos:home' %}">Cancelar</a></section>{% endblock %}
