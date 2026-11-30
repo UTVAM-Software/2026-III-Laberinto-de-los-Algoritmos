@@ -1,5 +1,5 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from preguntas.models import Category
 from core.access import is_manager, classrooms_for, attempts_for
 from juego.services import game
@@ -12,6 +12,9 @@ from juego.selectors import active_students
 
 class HomeView(LoginRequiredMixin, View):
     def get(self, request):
+        from accesos.policy import is_consultation
+        if is_consultation(request.user):
+            return redirect("accesos:home")
         manager = is_manager(request.user)
         students = active_students(request.user)
         group = request.GET.get("group", "")

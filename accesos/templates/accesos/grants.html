@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Accesos de consulta y colaboración</h1>
+<p>Concede acciones por usuario y por profesor. Sin permisos adicionales, el acceso es de consulta.</p>
+<div class="actions">{% if user.is_superuser %}<a class="button" href="{% url 'accesos:account_create' %}">Crear cuenta de consulta</a>{% endif %}<a class="button secondary" href="{% url 'accesos:grant_create' %}">Asignar acceso</a></div>
+<div class="access-grid">{% for grant in object_list %}<article class="panel"><h2>{{ grant.profile }}</h2><p>Profesor: {{ grant.teacher }}</p><p>{{ grant.active|yesno:'Habilitado,Revocado' }}</p><a href="{% url 'accesos:grant_edit' grant.pk %}">Configurar permisos</a></article>{% empty %}<p>No hay asignaciones.</p>{% endfor %}</div>
+{% include 'shared/pagination.html' %}
+<h2>Últimos 30 cambios</h2><div class="access-grid">{% for event in events %}<article class="panel"><strong>{{ event.action }}</strong><p>{{ event.created_at }} · {{ event.actor }}</p><p>Profesor: {{ event.teacher|default:'Administración' }} · Registro/usuario: {{ event.subject }}</p></article>{% empty %}<p>No hay cambios registrados.</p>{% endfor %}</div>
+{% endblock %}

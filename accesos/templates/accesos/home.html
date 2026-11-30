@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Mi acceso</h1><p>Consulta los registros asignados. Las acciones adicionales aparecen únicamente cuando están autorizadas.</p>
+<div class="actions">{% for key, title in sections %}<a class="button" href="{% url 'accesos:records' key %}">{{ title }}</a>{% endfor %}</div>
+<div class="access-grid">{% for grant in grants %}<section class="panel"><h2>{{ grant.teacher }}</h2><ul>{% for permission in grant.permissions %}<li>{{ permission }}</li>{% endfor %}</ul></section>{% empty %}<p class="notice">No tienes accesos habilitados. Solicita una asignación al administrador o al profesor.</p>{% endfor %}</div>
+{% endblock %}

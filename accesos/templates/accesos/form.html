@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% load static %}
+{% block content %}
+<section class="panel access-panel">
+<h1>{{ title }}</h1><p>{{ hint }}</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<div class="actions"><button class="button" type="submit">Guardar</button><a href="{{ cancel_url|default:'/accesos/administrar/' }}">Cancelar</a></div></form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'password-toggle.js' %}" defer></script>{% endblock %}
