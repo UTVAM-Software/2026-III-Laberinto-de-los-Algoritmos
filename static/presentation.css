@@ -28,3 +28,53 @@
   .login-logo { max-width: 180px; }
   .display-header { font-size: 12px; }
 }
+
+/* Correcciones comunes: los hijos de flex/grid pueden encogerse y el texto envolver. */
+.lab-app .main, .lab-app .content, .lab-app .panel, .lab-app .section-head > *,
+.world-shell .question-panel, .world-shell .maze-panel { min-width: 0; }
+.lab-app .section-head { flex-wrap: wrap; }
+.lab-app .actions { flex-wrap: wrap; }
+.lab-app .button, .world-shell .option { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.lab-app input, .lab-app select, .lab-app textarea { max-width: 100%; min-width: 0; }
+.lab-app .topbar { gap: 12px; flex-wrap: wrap; }
+.lab-app .account { min-width: 0; overflow-wrap: anywhere; flex-wrap: wrap; }
+.lab-app .table-wrap { max-width: 100%; overflow-x: auto; }
+
+/* Un estado común sirve para Fullscreen nativo y la alternativa del navegador. */
+body.game-play.screen-mode .sidebar,
+body.game-play.screen-mode .topbar,
+body.game-play.screen-mode footer { display: none; }
+body.world-shell.game-play.screen-mode .main { margin-left: 0; width: 100%; }
+body.game-play.screen-mode .content { max-width: none; padding: 8px 12px 16px; }
+body.game-play.screen-mode .section-head { margin: 0 0 8px; padding: 8px 12px; }
+body.game-play.screen-mode .section-head h1 { font-size: clamp(18px, 2vw, 26px); }
+body.world-shell.game-play.screen-mode .game-stage { max-width: 1400px; min-height: 0; padding: 10px; overflow: visible; }
+body.world-shell #stage.is-board { min-height: 0; }
+body.world-shell #stage.is-board .maze-panel { width: fit-content; max-width: 100%; margin: auto; padding: 8px; }
+body.world-shell .game-stage #stage.is-board .maze { width: min(var(--board-size, 380px), 100%); max-width: 100%; margin: 8px auto; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+body.world-shell #stage.is-board .maze-caption { margin: 6px 0; }
+body.world-shell #stage.is-board .actions { margin: 10px 0; }
+body.world-shell #stage.is-board .exit-game { margin: 10px auto 0; }
+body.world-shell .game-stage .finish-alert { position: relative; inset: auto; min-height: 0; overflow: visible; margin-top: 12px; }
+body.display-body.world-shell { padding: 12px; }
+body.display-body .game-stage { min-height: 0; }
+@media (max-width: 900px) {
+  body.lab-app .sidebar, body.world-shell.game-play .sidebar { position: static; inset: auto; width: 100%; padding: 12px; }
+  body.lab-app .main, body.world-shell.game-play .main { margin-left: 0; width: 100%; }
+  body.lab-app .sidebar nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); overflow: visible; gap: 4px; }
+  body.lab-app .sidebar nav a { margin: 0; white-space: normal; padding: 10px; }
+  body.lab-app .sidebar > form { display: block; margin-top: 10px; }
+  body.lab-app .sidebar .nav-label, body.lab-app .sidebar .side-note { display: none; }
+  body.lab-app .sidebar .brand { margin-bottom: 8px; }
+}
+@media (max-width: 600px) {
+  body.lab-app .content { padding: 14px 12px; }
+  body.lab-app .section-head .actions { width: 100%; }
+  body.lab-app .section-head .button { min-height: 44px; font-size: 12px; }
+  body.world-shell .question-panel .options { grid-template-columns: minmax(0, 1fr); }
+  body.world-shell .solo-layout .maze-panel { max-width: 300px; }
+  body.world-shell .game-stage { overflow: visible; min-height: 0; }
+  body.world-shell .option { min-width: 0; }
+  body.lab-app .login-layout { grid-template-columns: minmax(0, 1fr); }
+  body.lab-app .hero-logo { width: 120px; }
+}
