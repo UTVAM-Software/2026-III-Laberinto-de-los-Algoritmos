@@ -5,3 +5,8 @@ __pycache__/
 *.sqlite3
 staticfiles/
 respaldos/
+
+# Configuraciones privadas de cada ambiente
+.env.*
+!.env.example
+.vercel/

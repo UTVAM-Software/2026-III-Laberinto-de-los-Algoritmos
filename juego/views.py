@@ -130,7 +130,7 @@ class DisplayView(DisplayAccessMixin, View):
 class DisplayStatusView(DisplayAccessMixin, View):
     def get(self, request, token):
         a = self.get_attempt()
-        d = game.status(a.pk)
+        d = game.status(a.pk, advance=False)
         if "board" in d and d["mode"] == "mission":
             d["board"] = {k: v for k, v in d["board"].items() if k != "routes"}
         r = JsonResponse(d)
