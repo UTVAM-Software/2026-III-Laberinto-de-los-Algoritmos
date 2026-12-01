@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env')
+load_dotenv(BASE_DIR / os.getenv("DJANGO_ENV_FILE", ".env"))
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
 if not SECRET_KEY:
     raise ImproperlyConfigured('Falta DJANGO_SECRET_KEY. Ejecuta python preparar.py y configura .env.')
@@ -17,6 +17,11 @@ TEMPLATES = [{'BACKEND':'django.template.backends.django.DjangoTemplates','DIRS'
 WSGI_APPLICATION = 'config.wsgi.application'
 AUTH_USER_MODEL = 'core.User'
 DATABASES = {'default': {'ENGINE':'django.db.backends.postgresql','NAME':os.getenv('DB_NAME','laberinto'),'USER':os.getenv('DB_USER','laberinto_app'),'PASSWORD':os.getenv('DB_PASSWORD',''),'HOST':os.getenv('DB_HOST','localhost'),'PORT':os.getenv('DB_PORT','5432'),'CONN_MAX_AGE':60,'OPTIONS':{'sslmode':os.getenv('DB_SSLMODE','prefer')}}}
+# Ajustes para conexiones mediante Transaction pooler.
+if os.getenv("DB_POOL_MODE", "").lower() == "transaction":
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
+    DATABASES["default"]["OPTIONS"]["prepare_threshold"] = None
 # SQLite existe exclusivamente para pruebas locales automatizadas, nunca como fallback silencioso.
 if os.getenv('LAB_TEST_SQLITE') == '1':
     DATABASES = {'default': {'ENGINE':'django.db.backends.sqlite3','NAME':BASE_DIR/'test-local.sqlite3'}}
@@ -52,3 +57,24 @@ EMAIL_HOST_PASSWORD=os.getenv('EMAIL_HOST_PASSWORD','')
 EMAIL_USE_TLS=os.getenv('EMAIL_USE_TLS','True').lower()=='true'
 DEFAULT_FROM_EMAIL=os.getenv('DEFAULT_FROM_EMAIL','Laberinto <noreply@example.com>')
 EMAIL_TIMEOUT=15
+
+# Configuración del despliegue en Vercel.
+if os.getenv("VERCEL") == "1":
+    DEBUG = False
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+    for variable in (
+        "VERCEL_URL",
+        "VERCEL_BRANCH_URL",
+        "VERCEL_PROJECT_PRODUCTION_URL",
+    ):
+        host = os.getenv(variable, "").strip()
+        if host:
+            if host not in ALLOWED_HOSTS:
+                ALLOWED_HOSTS.append(host)
+            origin = f"https://{host}"
+            if origin not in CSRF_TRUSTED_ORIGINS:
+                CSRF_TRUSTED_ORIGINS.append(origin)

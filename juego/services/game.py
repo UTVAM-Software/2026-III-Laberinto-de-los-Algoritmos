@@ -149,11 +149,12 @@ def action(attempt_id, command, position=None, selected=None):
 
 
 @transaction.atomic
-def status(attempt_id):
+def status(attempt_id, *, advance=True):
     student_id = Attempt.objects.values_list("student_id", flat=True).get(pk=attempt_id)
     Student.objects.select_for_update().get(pk=student_id)
     a = Attempt.objects.select_for_update().get(pk=attempt_id)
-    sync(a)
+    if advance:
+        sync(a)
     d = {
         "state": a.state,
         "mode": a.mode,
